@@ -61,54 +61,46 @@ export function KitPreviewTabs() {
           aria-labelledby="preview-tab-pdf"
           className="mt-6 grid gap-6 lg:grid-cols-5"
         >
-          <div className="rounded-xl border border-[#BFDBFE]/80 bg-[#FAFAF7] p-5 lg:col-span-2">
+          <div className="rounded-xl border border-[#BFDBFE]/80 bg-[#FAFAF7] p-4 lg:col-span-2">
             <div className="flex items-center justify-between border-b border-[#BFDBFE]/70 pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#172554]">
-                Daily Study Planner (Sample Layout)
+                Real Exported PDF Pages
               </span>
               <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-[#475569] ring-1 ring-[#BFDBFE]">
-                A4 / US Letter
+                58 Pages · A4 &amp; US Letter
               </span>
             </div>
-            <div className="mt-4 space-y-3 text-xs text-[#475569]">
-              <div className="rounded-lg bg-white p-3 ring-1 ring-[#BFDBFE]/60">
-                <p className="font-semibold text-[#172554]">Today&apos;s Top 3 Priorities</p>
-                <ul className="mt-2 space-y-1.5">
-                  <li className="flex items-center gap-2">
-                    <span className="h-3.5 w-3.5 rounded border border-[#172554]/50" aria-hidden="true" />
-                    <span>Revise Data Structures — Trees &amp; Graphs</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="h-3.5 w-3.5 rounded border border-[#172554]/50" aria-hidden="true" />
-                    <span>Complete Operating Systems Lab 04</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="h-3.5 w-3.5 rounded border border-[#172554]/50" aria-hidden="true" />
-                    <span>30-min mock practice questions</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="rounded-lg bg-white p-3 ring-1 ring-[#BFDBFE]/60">
-                <p className="font-semibold text-[#172554]">Time-Block Schedule</p>
-                <div className="mt-2 space-y-1">
-                  <div className="flex justify-between border-b border-dashed border-[#BFDBFE] pb-1">
-                    <span className="font-medium text-[#172554]">08:00 – 09:30</span>
-                    <span>Deep Study Block 1</span>
-                  </div>
-                  <div className="flex justify-between border-b border-dashed border-[#BFDBFE] pb-1">
-                    <span className="font-medium text-[#172554]">14:00 – 15:30</span>
-                    <span>Assignment Drafting</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="font-medium text-[#172554]">19:00 – 19:30</span>
-                    <span>Distraction Log &amp; Reset</span>
-                  </div>
-                </div>
-              </div>
-              <p className="text-[11px] italic text-[#475569]">
-                Illustrative layout preview. Printable PDF exports (~55–70 pages, low-ink option) are produced in Task 02.
-              </p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {[
+                { src: "/previews/pdf-cover-preview.png", label: "Cover Page" },
+                { src: "/previews/pdf-toc-preview.png", label: "Clickable Contents" },
+                { src: "/previews/pdf-daily-planner-preview.png", label: "Daily Study Planner" },
+                { src: "/previews/pdf-assignment-tracker-preview.png", label: "Assignment Tracker" },
+              ].map((img) => (
+                <figure
+                  key={img.src}
+                  className="overflow-hidden rounded-lg border border-[#BFDBFE]/80 bg-white p-1.5 shadow-2xs"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={img.src}
+                    alt={`StudyFlow Lab SFL-SSK-001 ${img.label} real PDF preview`}
+                    className="h-auto w-full rounded object-cover"
+                    loading="lazy"
+                  />
+                  <figcaption className="mt-1.5 text-center text-[11px] font-medium text-[#475569]">
+                    {img.label}
+                  </figcaption>
+                </figure>
+              ))}
             </div>
+            <p className="mt-3 text-[11px] text-[#475569]">
+              Rendered directly from{" "}
+              <code className="rounded bg-white px-1 py-0.5 text-[10px] text-[#172554]">
+                Student-Success-Kit-A4.pdf
+              </code>{" "}
+              (searchable, low-ink friendly).
+            </p>
           </div>
 
           <div className="lg:col-span-3">

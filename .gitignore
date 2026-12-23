@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
 .pnpm-store/
+scripts/.venv/
 
 # Next.js / Build outputs
 .next/

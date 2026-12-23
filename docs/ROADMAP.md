@@ -14,16 +14,21 @@
   - [x] No secrets are committed.
   - [x] No production deployment occurs.
 
-## Task 02 — Product Content (`SFL-SSK-001`) *(Next)*
-- **Deliverables:** Complete PDF source content (12 sections), A4 PDF, US Letter PDF, Google Sheets master & fictional demo copy (8 sheets + instructions), Notion workspace blueprint & setup guide, AI study prompt toolkit, Start-Here guide, Personal-use licence, real product preview images.
-- **Acceptance Criteria:** All sections complete; Sheets formulas tested (blanks, zero denominators, dates); Notion duplication verified on an independent account; PDFs readable and printable (including low-ink option); consistent terminology across all 3 formats; no copyrighted third-party templates copied.
+## Task 02 — Product Content (`SFL-SSK-001`) *(Completed)*
+- **Deliverables:** Complete 12-section PDF source generator & exports (`Student-Success-Kit-A4.pdf`, `Student-Success-Kit-US-Letter.pdf`, 58 pages each), Google Sheets clean Master & fictional Demo workbooks (8 core sheets + Instructions), Notion workspace blueprint, database templates & setup guide, AI Study Prompt Toolkit, Start-Here guide, Personal-use licence, verified customer ZIP (`StudyFlow-Student-Success-Kit.zip`), and real rendered PDF preview PNGs wired into the storefront.
+- **Acceptance Criteria:**
+  - [x] All 12 PDF sections complete, searchable, clickable TOC, and low-ink friendly.
+  - [x] Sheets formulas tested against blanks, zero denominators, and date boundaries.
+  - [x] Consistent terminology (`Not Started`, `In Progress`, `Completed`, `On Hold`; `High`, `Medium`, `Low`) across all three formats.
+  - [x] Original content only; no copyrighted third-party templates copied.
+  - [ ] Live Notion public duplication URL & Google Sheets view-only share link to be verified on independent accounts before Gumroad launch (Task 10).
 
 ## Task 03 — Design System and Storefront *(Completed)*
 - **Deliverables:** Brand tokens, responsive navigation, Homepage, Product Catalogue, Product Detail Page (`SFL-SSK-001`), FAQ, About, Contact, Policy page templates (Privacy, Terms, Refund), Thank You page.
 - **Acceptance Criteria:**
   - [x] Works on mobile, tablet, and desktop.
   - [x] Accessible contrast & keyboard navigation (skip link, ARIA tabs/accordions, focus rings).
-  - [x] Clear product information and structured system previews (to be supplemented with exported Task 02 screenshots once Task 02 is completed).
+  - [x] Clear product information and real exported PDF preview images.
   - [x] No fake reviews or sales figures.
   - [x] Checkout URLs are placeholders until owner approval.
 
