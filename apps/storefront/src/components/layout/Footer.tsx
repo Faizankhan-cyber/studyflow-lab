@@ -102,7 +102,7 @@ export function Footer() {
         <div className="mt-10 flex flex-col gap-3 border-t border-[#BFDBFE]/60 pt-6 text-xs text-[#475569] sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; 2026 StudyFlow Lab. All rights reserved.</p>
           <p>
-            Checkout &amp; digital delivery powered by Gumroad (pre-launch storefront preview).
+            Checkout &amp; instant digital delivery powered by Gumroad.
           </p>
         </div>
       </div>

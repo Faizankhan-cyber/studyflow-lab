@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 export default function RefundPolicyPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
-      <span className="inline-flex rounded-full bg-[#BFDBFE]/50 px-3 py-1 text-xs font-semibold text-[#172554]">
-        Policy Template — Owner Legal Review Required Before Launch
-      </span>
-      <h1 className="mt-4 font-[family-name:var(--font-dm-sans)] text-3xl font-bold text-[#172554]">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+        Orders &amp; Support
+      </p>
+      <h1 className="mt-2 font-[family-name:var(--font-dm-sans)] text-3xl font-bold text-[#172554]">
         Refund Policy
       </h1>
       <p className="mt-2 text-xs text-[#475569]">
-        Template version · Last updated prior to public launch
+        Effective date: December 23, 2026 · StudyFlow Lab (India)
       </p>
 
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-[#475569]">
@@ -39,11 +39,18 @@ export default function RefundPolicyPage() {
           </h2>
           <p className="mt-2">
             If you encounter a broken download, corrupted file, or difficulty
-            duplicating the Google Sheets or Notion templates, please{" "}
+            duplicating the Google Sheets or Notion templates, please email{" "}
+            <a
+              href="mailto:faizankhanex@gmail.com"
+              className="font-semibold text-[#172554] underline"
+            >
+              faizankhanex@gmail.com
+            </a>{" "}
+            or use our{" "}
             <Link href="/contact" className="font-semibold text-[#172554] underline">
-              contact support
+              Contact Support
             </Link>{" "}
-            with your Gumroad receipt reference so we can resolve the issue
+            form with your Gumroad receipt reference so we can resolve the issue
             promptly.
           </p>
         </section>

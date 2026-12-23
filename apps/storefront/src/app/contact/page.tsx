@@ -35,6 +35,19 @@ export default function ContactPage() {
 
         <aside className="space-y-4">
           <div className="rounded-2xl border border-[#BFDBFE] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#172554]">Direct Email</h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+              You can also email StudyFlow Lab support directly at{" "}
+              <a
+                href="mailto:faizankhanex@gmail.com"
+                className="font-semibold text-[#172554] underline"
+              >
+                faizankhanex@gmail.com
+              </a>
+              .
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#BFDBFE] bg-white p-5">
             <h2 className="text-sm font-bold text-[#172554]">
               Before You Message
             </h2>

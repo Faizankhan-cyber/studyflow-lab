@@ -9,14 +9,14 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
-      <span className="inline-flex rounded-full bg-[#BFDBFE]/50 px-3 py-1 text-xs font-semibold text-[#172554]">
-        Policy Template — Owner Legal Review Required Before Launch
-      </span>
-      <h1 className="mt-4 font-[family-name:var(--font-dm-sans)] text-3xl font-bold text-[#172554]">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+        Legal &amp; Privacy
+      </p>
+      <h1 className="mt-2 font-[family-name:var(--font-dm-sans)] text-3xl font-bold text-[#172554]">
         Privacy Policy
       </h1>
       <p className="mt-2 text-xs text-[#475569]">
-        Template version · Last updated prior to public launch
+        Effective date: December 23, 2026 · StudyFlow Lab (India)
       </p>
 
       <div className="mt-8 space-y-6 text-sm leading-relaxed text-[#475569]">
@@ -25,10 +25,10 @@ export default function PrivacyPolicyPage() {
             1. Data Minimisation
           </h2>
           <p className="mt-2">
-            StudyFlow Lab collects only the minimum personal information needed
-            to deliver digital products, provide customer support, maintain
-            transaction records, and send marketing emails when you explicitly
-            opt in.
+            StudyFlow Lab (operated by Faizan Khan, India) collects only the
+            minimum personal information needed to deliver digital products,
+            provide customer support, maintain transaction records, and send
+            marketing emails when you explicitly opt in.
           </p>
         </section>
 
@@ -53,18 +53,32 @@ export default function PrivacyPolicyPage() {
             promotional emails. Marketing emails (such as the Free 7-Day Student
             Productivity Challenge and study tips) are sent only with your
             explicit, recorded consent. Every marketing email includes a direct
-            unsubscribe option.
+            unsubscribe option, and you may opt out anytime at{" "}
+            <a
+              href="/unsubscribe"
+              className="font-semibold text-[#172554] underline"
+            >
+              /unsubscribe
+            </a>
+            .
           </p>
         </section>
 
         <section>
           <h2 className="text-base font-bold text-[#172554]">
-            4. Data Protection, Retention &amp; Deletion
+            4. Data Protection, Retention &amp; Contact
           </h2>
           <p className="mt-2">
             Customer records are protected with access controls and Row Level
-            Security. You may request access to or deletion of your non-mandatory
-            personal records by contacting StudyFlow Lab support.
+            Security. To request access to or deletion of your non-mandatory
+            personal records, email us at{" "}
+            <a
+              href="mailto:faizankhanex@gmail.com"
+              className="font-semibold text-[#172554] underline"
+            >
+              faizankhanex@gmail.com
+            </a>
+            .
           </p>
         </section>
       </div>
