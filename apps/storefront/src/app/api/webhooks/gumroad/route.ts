@@ -6,6 +6,7 @@ import {
   type OrderPaymentStatus,
 } from "@/lib/gumroad/ping";
 import {
+  normalizePermalinkSlug,
   verifyGumroadSaleViaApi,
   verifyGumroadSellerId,
 } from "@/lib/gumroad/verify";
@@ -89,21 +90,36 @@ export async function POST(request: Request) {
     .select("id")
     .single();
 
+  let webhookEventId: string;
+
   if (insertErr) {
-    // PostgreSQL unique_violation (23505) => duplicate delivery
+    // PostgreSQL unique_violation (23505) => check if already processed or retryable
     if (insertErr.code === "23505") {
+      const { data: existingEvent } = await supabase
+        .from("webhook_events")
+        .select("id, processing_status")
+        .eq("source", "gumroad")
+        .eq("event_key", parsed.eventKey)
+        .maybeSingle();
+
+      if (!existingEvent || existingEvent.processing_status === "processed") {
+        return NextResponse.json(
+          { ok: true, status: "duplicate", event_key: parsed.eventKey },
+          { status: 200 }
+        );
+      }
+
+      // Allow safe retry of previously failed / unverified deliveries
+      webhookEventId = existingEvent.id as string;
+    } else {
       return NextResponse.json(
-        { ok: true, status: "duplicate", event_key: parsed.eventKey },
-        { status: 200 }
+        { ok: false, error: "Failed to record webhook event" },
+        { status: 500 }
       );
     }
-    return NextResponse.json(
-      { ok: false, error: "Failed to record webhook event" },
-      { status: 500 }
-    );
+  } else {
+    webhookEventId = insertedEvent.id as string;
   }
-
-  const webhookEventId = insertedEvent.id as string;
 
   // 3. Independent authoritative verification via Gumroad v2 Sales API
   const verification = await verifyGumroadSaleViaApi(parsed.saleId);
@@ -128,9 +144,20 @@ export async function POST(request: Request) {
 
   const verifiedSale = verification.sale;
 
-  // 4. Match product by gumroad_permalink (fallback to ping permalink)
-  const permalink = verifiedSale.permalink ?? parsed.permalink;
-  if (!permalink) {
+  // 4. Match product against any normalized candidate permalink (handles full URLs & short IDs)
+  const candidateSet = new Set<string>(verifiedSale.candidatePermalinks);
+  for (const rawP of [
+    parsed.permalink,
+    parsed.raw.product_permalink,
+    parsed.raw.permalink,
+    parsed.raw.short_product_id,
+  ]) {
+    const slug = normalizePermalinkSlug(rawP);
+    if (slug) candidateSet.add(slug);
+  }
+  const candidates = Array.from(candidateSet);
+
+  if (candidates.length === 0) {
     await supabase
       .from("webhook_events")
       .update({
@@ -145,11 +172,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: productRow, error: prodErr } = await supabase
+  const { data: productRows, error: prodErr } = await supabase
     .from("products")
     .select("id")
-    .eq("gumroad_permalink", permalink)
-    .maybeSingle();
+    .in("gumroad_permalink", candidates)
+    .limit(1);
+
+  const productRow = productRows?.[0] ?? null;
 
   if (prodErr || !productRow) {
     await supabase
@@ -161,7 +190,11 @@ export async function POST(request: Request) {
       .eq("id", webhookEventId);
 
     return NextResponse.json(
-      { ok: false, error: "No local product matches gumroad_permalink" },
+      {
+        ok: false,
+        error: "No local product matches gumroad_permalink",
+        candidates,
+      },
       { status: 422 }
     );
   }

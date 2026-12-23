@@ -60,24 +60,26 @@ export async function POST(request: Request) {
   }
 
   const sale = verification.sale;
-  if (!sale.permalink) {
+  if (sale.candidatePermalinks.length === 0) {
     return NextResponse.json(
       { ok: false, error: "Verified Gumroad sale has no product_permalink" },
       { status: 422 }
     );
   }
 
-  const { data: productRow } = await supabase
+  const { data: productRows } = await supabase
     .from("products")
     .select("id")
-    .eq("gumroad_permalink", sale.permalink)
-    .maybeSingle();
+    .in("gumroad_permalink", sale.candidatePermalinks)
+    .limit(1);
+
+  const productRow = productRows?.[0] ?? null;
 
   if (!productRow) {
     return NextResponse.json(
       {
         ok: false,
-        error: `No local product matches gumroad_permalink '${sale.permalink}'`,
+        error: `No local product matches gumroad_permalink (${sale.candidatePermalinks.join(", ")})`,
       },
       { status: 422 }
     );

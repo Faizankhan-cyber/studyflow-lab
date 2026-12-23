@@ -9,6 +9,7 @@ export interface AuthoritativeGumroadSale {
   saleId: string;
   sellerId: string | null;
   permalink: string | null;
+  candidatePermalinks: string[];
   buyerEmail: string | null;
   priceMinor: number;
   currency: string;
@@ -18,6 +19,24 @@ export interface AuthoritativeGumroadSale {
   disputeWon: boolean;
   paymentStatus: OrderPaymentStatus;
   rawSale: Record<string, unknown>;
+}
+
+export function normalizePermalinkSlug(raw: unknown): string | null {
+  if (!raw) return null;
+  const str = String(raw).trim();
+  if (!str) return null;
+  // Handle full Gumroad URLs like https://faizankhan70.gumroad.com/l/sfl-ssk-001
+  try {
+    if (str.startsWith("http://") || str.startsWith("https://")) {
+      const url = new URL(str);
+      const segments = url.pathname.split("/").filter(Boolean);
+      const last = segments[segments.length - 1];
+      return last ? last.trim() : null;
+    }
+  } catch {
+    // fall through to raw string
+  }
+  return str.replace(/^\/+|\/+$/g, "") || null;
 }
 
 export interface GumroadVerificationResult {
@@ -117,12 +136,25 @@ export async function verifyGumroadSaleViaApi(
           ? "USD"
           : currencyRaw.slice(0, 8);
 
+    const candidateSet = new Set<string>();
+    for (const rawCandidate of [
+      s.product_permalink,
+      s.custom_permalink,
+      s.permalink,
+      s.short_product_id,
+    ]) {
+      const slug = normalizePermalinkSlug(rawCandidate);
+      if (slug) candidateSet.add(slug);
+    }
+    const candidatePermalinks = Array.from(candidateSet);
+
     return {
       verified: true,
       sale: {
         saleId: String(s.id ?? cleanId),
         sellerId: s.seller_id ? String(s.seller_id) : null,
-        permalink: s.product_permalink ? String(s.product_permalink) : null,
+        permalink: candidatePermalinks[0] ?? null,
+        candidatePermalinks,
         buyerEmail: s.email ? String(s.email).trim().toLowerCase() : null,
         priceMinor,
         currency,
