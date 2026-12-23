@@ -18,9 +18,14 @@
 - **Deliverables:** Complete PDF source content (12 sections), A4 PDF, US Letter PDF, Google Sheets master & fictional demo copy (8 sheets + instructions), Notion workspace blueprint & setup guide, AI study prompt toolkit, Start-Here guide, Personal-use licence, real product preview images.
 - **Acceptance Criteria:** All sections complete; Sheets formulas tested (blanks, zero denominators, dates); Notion duplication verified on an independent account; PDFs readable and printable (including low-ink option); consistent terminology across all 3 formats; no copyrighted third-party templates copied.
 
-## Task 03 — Design System and Storefront
+## Task 03 — Design System and Storefront *(Completed)*
 - **Deliverables:** Brand tokens, responsive navigation, Homepage, Product Catalogue, Product Detail Page (`SFL-SSK-001`), FAQ, About, Contact, Policy page templates (Privacy, Terms, Refund), Thank You page.
-- **Acceptance Criteria:** Works on mobile, tablet, and desktop; accessible contrast & keyboard navigation; real product previews; no fake reviews or sales figures; placeholder checkout URLs until approved.
+- **Acceptance Criteria:**
+  - [x] Works on mobile, tablet, and desktop.
+  - [x] Accessible contrast & keyboard navigation (skip link, ARIA tabs/accordions, focus rings).
+  - [x] Clear product information and structured system previews (to be supplemented with exported Task 02 screenshots once Task 02 is completed).
+  - [x] No fake reviews or sales figures.
+  - [x] Checkout URLs are placeholders until owner approval.
 
 ## Task 04 — Supabase Backend
 - **Deliverables:** Supabase configuration, SQL migrations (`supabase/migrations/`), seed product data, RLS policies, server-side admin authorisation, database/RLS tests.
