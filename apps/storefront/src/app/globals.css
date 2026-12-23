@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --color-deep-navy: #172554;
+  --color-lavender: #c4b5fd;
+  --color-warm-white: #fafaf7;
+  --color-soft-blue: #bfdbfe;
+  --color-slate: #475569;
+  --color-success-green: #16a34a;
+}
+
+@theme inline {
+  --color-background: var(--color-warm-white);
+  --color-foreground: var(--color-deep-navy);
+  --color-navy: var(--color-deep-navy);
+  --color-lavender: var(--color-lavender);
+  --color-warm-white: var(--color-warm-white);
+  --color-soft-blue: var(--color-soft-blue);
+  --color-slate-muted: var(--color-slate);
+  --color-success: var(--color-success-green);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--color-warm-white);
+  color: var(--color-deep-navy);
+}
