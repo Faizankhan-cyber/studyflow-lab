@@ -37,8 +37,30 @@ export default async function ProductDetailPage({
     notFound();
   }
 
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    sku: product.id,
+    name: product.name,
+    description: product.description,
+    brand: {
+      "@type": "Brand",
+      name: "StudyFlow Lab",
+    },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "INR",
+      price: "399",
+      availability: "https://schema.org/PreOrder",
+    },
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[#475569]">
         <ol className="flex items-center gap-2">

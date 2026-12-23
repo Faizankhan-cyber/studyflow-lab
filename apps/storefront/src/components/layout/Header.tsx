@@ -7,6 +7,7 @@ import { useState } from "react";
 const NAV_LINKS = [
   { href: "/products", label: "Products" },
   { href: "/products/the-ultimate-student-success-kit", label: "Student Success Kit" },
+  { href: "/blog", label: "Guides" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

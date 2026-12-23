@@ -6,30 +6,59 @@ import { useState, type FormEvent } from "react";
 export function ChallengeSignupForm() {
   const [email, setEmail] = useState("");
   const [consented, setConsented] = useState(false);
-  const [status, setStatus] = useState<"idle" | "error" | "submitted">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "error" | "submitted">("idle");
+  const [feedback, setFeedback] = useState("");
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const trimmed = email.trim();
 
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setStatus("error");
-      setErrorMessage("Please enter a valid email address.");
+      setFeedback("Please enter a valid email address.");
       return;
     }
 
     if (!consented) {
       setStatus("error");
-      setErrorMessage(
+      setFeedback(
         "Please tick the consent box so we can send you the 7-Day Challenge and study resources."
       );
       return;
     }
 
-    // Backend persistence to Supabase `email_subscriptions` is wired in Task 04 / Task 07.
-    setErrorMessage("");
-    setStatus("submitted");
+    setStatus("loading");
+    setFeedback("");
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const utmSource = params.get("utm_source");
+      const source = utmSource ? `7-day-challenge:${utmSource}` : "7-day-challenge";
+
+      const res = await fetch("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed, consent: true, source }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setStatus("error");
+        setFeedback(data.error ?? "Unable to complete signup right now.");
+        return;
+      }
+      setStatus("submitted");
+      setFeedback(
+        data.message ??
+          "Consent recorded. You can unsubscribe at any time."
+      );
+    } catch {
+      setStatus("error");
+      setFeedback("Network error while submitting your request.");
+    }
   }
 
   if (status === "submitted") {
@@ -39,14 +68,14 @@ export function ChallengeSignupForm() {
         className="rounded-xl border border-[#16A34A]/40 bg-white p-6 text-left"
       >
         <p className="text-sm font-bold text-[#16A34A]">
-          Consent recorded (Pre-launch preview)
+          Thank you — consent recorded
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-          Thank you for signing up with{" "}
-          <strong className="font-semibold text-[#172554]">{email}</strong>.
-          Automated delivery for the Free 7-Day Student Productivity Challenge
-          will be activated once backend email workflows are connected in Tasks
-          04 &amp; 07. You can unsubscribe at any time.
+          {feedback}{" "}
+          <Link href="/unsubscribe" className="font-semibold text-[#172554] underline">
+            Manage / unsubscribe
+          </Link>
+          .
         </p>
         <button
           type="button"
@@ -57,7 +86,7 @@ export function ChallengeSignupForm() {
           }}
           className="mt-4 text-xs font-semibold text-[#172554] underline hover:text-[#1e3a8a]"
         >
-          Reset form
+          Use another email
         </button>
       </div>
     );
@@ -90,9 +119,10 @@ export function ChallengeSignupForm() {
           />
           <button
             type="submit"
-            className="rounded-xl bg-[#172554] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a8a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#172554] focus-visible:ring-offset-2"
+            disabled={status === "loading"}
+            className="rounded-xl bg-[#172554] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a8a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#172554] focus-visible:ring-offset-2 disabled:opacity-60"
           >
-            Get the Free Challenge
+            {status === "loading" ? "Submitting..." : "Get the Free Challenge"}
           </button>
         </div>
       </div>
@@ -126,7 +156,7 @@ export function ChallengeSignupForm() {
 
       {status === "error" && (
         <p role="alert" className="text-xs font-semibold text-red-700">
-          {errorMessage}
+          {feedback}
         </p>
       )}
     </form>

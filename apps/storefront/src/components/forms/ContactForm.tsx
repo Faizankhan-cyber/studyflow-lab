@@ -7,23 +7,47 @@ export function ContactForm() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("Product Question");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "error" | "submitted">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "error" | "submitted">("idle");
+  const [feedback, setFeedback] = useState("");
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
       setStatus("error");
-      setErrorMessage("Please fill in your name, email address, and message.");
+      setFeedback("Please fill in your name, email address, and message.");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setStatus("error");
-      setErrorMessage("Please enter a valid email address.");
+      setFeedback("Please enter a valid email address.");
       return;
     }
-    setErrorMessage("");
-    setStatus("submitted");
+
+    setStatus("loading");
+    setFeedback("");
+
+    try {
+      const res = await fetch("/api/support", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, subject, message }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setStatus("error");
+        setFeedback(data.error ?? "Unable to submit support request.");
+        return;
+      }
+      setStatus("submitted");
+      setFeedback(data.message ?? "Support message received.");
+    } catch {
+      setStatus("error");
+      setFeedback("Network error while sending your message.");
+    }
   }
 
   if (status === "submitted") {
@@ -33,12 +57,11 @@ export function ContactForm() {
         className="rounded-2xl border border-[#16A34A]/40 bg-white p-6"
       >
         <p className="text-base font-bold text-[#16A34A]">
-          Support message captured (Pre-launch preview)
+          Support request received
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-          Thank you, <strong className="text-[#172554]">{name}</strong>. Support
-          ticket persistence (`support_tickets`) and administrator email alerts
-          will be connected in Tasks 04 &amp; 07.
+          Thank you, <strong className="text-[#172554]">{name}</strong>.{" "}
+          {feedback}
         </p>
         <button
           type="button"
@@ -141,15 +164,16 @@ export function ContactForm() {
 
       {status === "error" && (
         <p role="alert" className="text-xs font-semibold text-red-700">
-          {errorMessage}
+          {feedback}
         </p>
       )}
 
       <button
         type="submit"
-        className="w-full rounded-xl bg-[#172554] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a8a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#172554] focus-visible:ring-offset-2 sm:w-auto"
+        disabled={status === "loading"}
+        className="w-full rounded-xl bg-[#172554] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a8a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#172554] focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto"
       >
-        Send Support Message
+        {status === "loading" ? "Sending..." : "Send Support Message"}
       </button>
     </form>
   );

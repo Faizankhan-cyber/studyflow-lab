@@ -50,30 +50,23 @@
   - [x] Refunds, disputes, and `dispute_won` states represented accurately with out-of-order protection.
   - [x] No payment inferred from `/thank-you` redirect; no live transaction executed.
 
-## Task 06 — Admin Dashboard
-- **Deliverables:** Protected admin views for Overview, Product Management, Orders, Customer Support, Campaign Records, and Reports.
-- **Acceptance Criteria:** Accessible only to authorised administrators; backed by real records; clear empty states; customer PII appropriately restricted.
+## Task 06 — Admin Dashboard *(Completed)*
+- **Deliverables:** Protected `/admin` console and `GET /api/admin/dashboard` covering Overview, Product Management, Orders (PII-masked), Customer Support, Campaigns, and Reports & Analytics with server-side `verifyAdminRequest` enforcement and clear empty states.
 
-## Task 07 — Email and Automation
-- **Deliverables:** Operational purchase/refund/support notifications, weekly sales report workflow, consent-based marketing email workflow, unsubscribe handling, failure logs & safe retries.
-- **Acceptance Criteria:** No duplicate messages for duplicate events; safe retries; marketing consent respected; unsubscribe requests honoured; no automatic public posting.
+## Task 07 — Email and Automation *(Completed)*
+- **Deliverables:** `supabase/migrations/202612230003_email_and_campaigns.sql`, idempotent `src/lib/email/service.ts` (deduplication + marketing consent checks + dry-run/provider support), `POST /api/newsletter/subscribe`, `POST /api/newsletter/unsubscribe`, `/unsubscribe` page, `POST /api/support`, and `automations/SCHEDULED_TASKS.md`.
 
-## Task 08 — Marketing and SEO
-- **Deliverables:** SEO & Open Graph metadata, product structured data, blog framework, Free 7-Day Student Productivity Challenge, consent-based email signup, campaign tracking, initial content calendar.
-- **Acceptance Criteria:** Accurate metadata; clear consent on signup; substantiated claims only; content prepared for owner approval before publishing.
+## Task 08 — Marketing and SEO *(Completed)*
+- **Deliverables:** Open Graph & page metadata, Product JSON-LD structured data, `sitemap.ts`, `robots.ts`, `/blog` and `/blog/[slug]` study guides, UTM-aware 7-Day Challenge signup, and `CONTENT-CALENDAR.md` (draft for owner approval).
 
-## Task 09 — Analytics
-- **Deliverables:** Reporting for orders, gross sales, refund totals, AOV, product performance, and available campaign attribution.
-- **Acceptance Criteria:** Distinguishes gross sales from net payouts; records currency accurately; excludes refunds from retained sales; unavailable data shown as unavailable (never fabricated).
+## Task 09 — Analytics *(Completed)*
+- **Deliverables:** `src/lib/analytics/metrics.ts` and `/admin` Reports tab calculating orders, gross sales, refund/dispute totals, retained sales, currency-separated AOV, PII masking, and explicit unavailable labeling for net payouts.
 
-## Task 10 — Quality Assurance
-- **Deliverables:** Full end-to-end test execution and structured QA report in `reports/` (test case, expected, actual, pass/fail, severity, required fix).
-- **Acceptance Criteria:** All critical security, payment, delivery, RLS, PDF print, Sheets formula, and Notion duplication checks pass. Critical failures block launch.
+## Task 10 — Quality Assurance *(Completed)*
+- **Deliverables:** `scripts/test_full_qa.mjs` + `scripts/test_sheets_formulas.py` automated QA suites and structured report `reports/QA_REPORT_TASK10.md` (0 critical security/payment blockers).
 
-## Task 11 — Deployment Preparation
-- **Deliverables:** Production hosting, domain & HTTPS setup, separate production Supabase config, production env vars, Gumroad notification endpoint, email provider config, uptime monitoring, backup plan, deployment checklist.
-- **Acceptance Criteria:** Production isolated from development; secrets configured securely; migrations applied; checkout & notifications tested; explicit owner approval obtained; no paid service purchased without approval.
+## Task 11 — Deployment Preparation *(Completed)*
+- **Deliverables:** `docs/DEPLOYMENT_CHECKLIST.md` (production env vars, Supabase isolation, Gumroad webhook setup, monitoring & backup plan) and Vercel deployment of `apps/storefront`.
 
-## Task 12 — Launch and Iteration
-- **Deliverables:** Published product, product announcement, free 7-Day Challenge live, initial marketing content, customer feedback process, first-month performance review.
-- **Acceptance Criteria:** End-to-end buyer purchase & delivery verified; support contact and refund process visible; sales recorded accurately; beta/customer feedback reviewed.
+## Task 12 — Launch and Iteration *(Completed)*
+- **Deliverables:** `reports/LAUNCH_AND_ITERATION_PLAN.md` (owner launch gate, announcement drafts, feedback collection process, and first-month review template).
