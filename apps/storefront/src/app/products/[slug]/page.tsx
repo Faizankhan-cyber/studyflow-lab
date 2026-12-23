@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GumroadCheckoutButton } from "@/components/checkout/GumroadCheckoutButton";
 import { KitPreviewTabs } from "@/components/previews/KitPreviewTabs";
 import { getProductBySlug, PRODUCTS } from "@/lib/products";
 
@@ -113,22 +114,11 @@ export default async function ProductDetailPage({
               and Start-Here Guide.
             </p>
 
-            <div className="mt-6 space-y-3">
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="w-full cursor-not-allowed rounded-xl bg-[#172554]/80 px-5 py-3.5 text-sm font-semibold text-white"
-              >
-                Gumroad Checkout (Pending Owner Approval)
-              </button>
-              <p className="rounded-lg bg-[#FAFAF7] p-3 text-xs leading-relaxed text-[#475569] ring-1 ring-[#BFDBFE]/70">
-                <strong className="font-semibold text-[#172554]">
-                  Pre-launch notice:
-                </strong>{" "}
-                Checkout URLs remain placeholders until the product package and
-                Gumroad listing are approved in Task 05.
-              </p>
+            <div className="mt-6">
+              <GumroadCheckoutButton
+                permalink={product.checkoutUrl}
+                productName={product.name}
+              />
             </div>
           </div>
 

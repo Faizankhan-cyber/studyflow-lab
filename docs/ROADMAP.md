@@ -32,13 +32,23 @@
   - [x] No fake reviews or sales figures.
   - [x] Checkout URLs are placeholders until owner approval.
 
-## Task 04 — Supabase Backend
-- **Deliverables:** Supabase configuration, SQL migrations (`supabase/migrations/`), seed product data, RLS policies, server-side admin authorisation, database/RLS tests.
-- **Acceptance Criteria:** Migrations apply cleanly; public users cannot access private records; customers cannot access other customers' records; admin access verified server-side; secrets remain server-side only.
+## Task 04 — Supabase Backend *(Completed)*
+- **Deliverables:** `supabase/config.toml`, SQL migrations (`202612230001_initial_schema.sql`, `202612230002_rls_policies.sql`), development seed (`supabase/seed.sql`), browser/server/`server-only` service-role Supabase clients, server-side admin authorisation (`src/lib/auth/admin.ts`), and automated schema/RLS/secret-boundary tests.
+- **Acceptance Criteria:**
+  - [x] Migrations & seed SQL authored cleanly for all 12 tables with triggers and indexes.
+  - [x] RLS enabled on all 12 tables; public `anon` reads only `published` products; `webhook_events` and private tables never publicly readable.
+  - [x] Customers restricted to own `profiles`/`orders`/`support_tickets` (`auth.uid()`).
+  - [x] Admin access verified server-side (`verifyAdminRequest`).
+  - [x] Service-role secrets strictly server-side (`server-only` guard verified).
 
-## Task 05 — Gumroad Integration
-- **Deliverables:** Checkout buttons, product permalink configuration, Gumroad sale/refund notification endpoint, idempotent event handling, order & `order_events` recording, refund/dispute handling, reconciliation procedure.
-- **Acceptance Criteria:** Correct checkout opens; duplicate notifications do not create duplicate sales; unverified notifications are never treated as authoritative; refunds/disputes represented accurately; no payment inferred from redirect; no live transaction without approval.
+## Task 05 — Gumroad Integration *(Completed)*
+- **Deliverables:** Validated `GumroadCheckoutButton` & permalink helper, `POST /api/webhooks/gumroad` Ping handler, `(source, event_key)` idempotency (`${resource_name}:${sale_id}`), independent Gumroad v2 Sales API verification (`GET /v2/sales/{id}`), refund/dispute out-of-order handling, `POST /api/admin/reconcile-gumroad`, and `docs/GUMROAD_RECONCILIATION.md`.
+- **Acceptance Criteria:**
+  - [x] Validated checkout opens only when an approved permalink is configured; stays safely disabled pre-launch.
+  - [x] Duplicate notifications deduplicated on `resource_name:sale_id` without creating duplicate orders.
+  - [x] Unverified notifications are logged `unverified` and never treated as authoritative.
+  - [x] Refunds, disputes, and `dispute_won` states represented accurately with out-of-order protection.
+  - [x] No payment inferred from `/thank-you` redirect; no live transaction executed.
 
 ## Task 06 — Admin Dashboard
 - **Deliverables:** Protected admin views for Overview, Product Management, Orders, Customer Support, Campaign Records, and Reports.

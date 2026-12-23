@@ -1,0 +1,29 @@
+# StudyFlow Lab — Local Supabase Configuration (Task 04)
+# For local development only. Production uses a separate Supabase project (Task 11).
+
+project_id = "studyflow-lab-local"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/thank-you"]
+enable_signup = true
