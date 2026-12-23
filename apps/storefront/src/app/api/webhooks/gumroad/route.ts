@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import {
   parseFormUrlEncoded,
   parseGumroadPingParams,
   resolveOrderPaymentStatus,
   type OrderPaymentStatus,
+  type ParsedGumroadPing,
 } from "@/lib/gumroad/ping";
 import {
   normalizePermalinkSlug,
@@ -12,66 +13,14 @@ import {
 } from "@/lib/gumroad/verify";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
 
-/**
- * POST /api/webhooks/gumroad
- *
- * Official Gumroad Ping & Resource Subscription handler.
- * - Accepts `application/x-www-form-urlencoded` (Gumroad standard) or JSON.
- * - Rejects seller_id mismatches (HTTP 401).
- * - Deduplicates idempotently on `(source='gumroad', event_key='${resource_name}:${sale_id}')`.
- * - NEVER treats an unverified ping as authoritative: calls Gumroad's
- *   `GET /v2/sales/{id}` API to verify and obtain authoritative state.
- * - Handles sales, refunds, disputes, and dispute_won accurately without
- *   allowing stale pings to regress terminal statuses.
- */
-export async function POST(request: Request) {
-  const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
-  let rawParams: Record<string, string> = {};
-
-  try {
-    if (contentType.includes("application/json")) {
-      const jsonBody = (await request.json()) as Record<string, unknown>;
-      for (const [k, v] of Object.entries(jsonBody ?? {})) {
-        if (v !== null && v !== undefined) {
-          rawParams[k] = String(v);
-        }
-      }
-    } else {
-      const textBody = await request.text();
-      rawParams = parseFormUrlEncoded(textBody);
-    }
-  } catch {
-    return NextResponse.json(
-      { ok: false, error: "Malformed request payload" },
-      { status: 400 }
-    );
-  }
-
-  const parsed = parseGumroadPingParams(rawParams);
-  if (!parsed) {
-    return NextResponse.json(
-      { ok: false, error: "Missing required Gumroad Ping fields (sale_id, seller_id)" },
-      { status: 400 }
-    );
-  }
-
-  // 1. Constant-time seller_id verification
-  if (!verifyGumroadSellerId(parsed.sellerId)) {
-    return NextResponse.json(
-      { ok: false, error: "Seller verification failed" },
-      { status: 401 }
-    );
-  }
-
+async function processVerifiedGumroadPing(parsed: ParsedGumroadPing) {
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
-    return NextResponse.json(
-      { ok: false, error: "Database service client is not configured" },
-      { status: 503 }
-    );
+    console.error("[gumroad-webhook] Supabase service client not configured");
+    return;
   }
 
-  // 2. Idempotent webhook_events insert keyed on (source, event_key)
+  // 1. Idempotent webhook_events insert keyed on (source, event_key)
   const { data: insertedEvent, error: insertErr } = await supabase
     .from("webhook_events")
     .insert({
@@ -93,7 +42,6 @@ export async function POST(request: Request) {
   let webhookEventId: string;
 
   if (insertErr) {
-    // PostgreSQL unique_violation (23505) => check if already processed or retryable
     if (insertErr.code === "23505") {
       const { data: existingEvent } = await supabase
         .from("webhook_events")
@@ -103,25 +51,19 @@ export async function POST(request: Request) {
         .maybeSingle();
 
       if (!existingEvent || existingEvent.processing_status === "processed") {
-        return NextResponse.json(
-          { ok: true, status: "duplicate", event_key: parsed.eventKey },
-          { status: 200 }
-        );
+        console.info(`[gumroad-webhook] Duplicate event ignored: ${parsed.eventKey}`);
+        return;
       }
-
-      // Allow safe retry of previously failed / unverified deliveries
       webhookEventId = existingEvent.id as string;
     } else {
-      return NextResponse.json(
-        { ok: false, error: "Failed to record webhook event" },
-        { status: 500 }
-      );
+      console.error("[gumroad-webhook] Failed to insert webhook_events:", insertErr.code);
+      return;
     }
   } else {
     webhookEventId = insertedEvent.id as string;
   }
 
-  // 3. Independent authoritative verification via Gumroad v2 Sales API
+  // 2. Independent authoritative verification via Gumroad v2 Sales API
   const verification = await verifyGumroadSaleViaApi(parsed.saleId);
   if (!verification.verified || !verification.sale) {
     await supabase
@@ -131,20 +73,15 @@ export async function POST(request: Request) {
         processed_at: new Date().toISOString(),
       })
       .eq("id", webhookEventId);
-
-    return NextResponse.json(
-      {
-        ok: false,
-        status: "unverified",
-        reason: verification.reason ?? "Could not verify sale with Gumroad API",
-      },
-      { status: 202 }
+    console.warn(
+      `[gumroad-webhook] Unverified sale ${parsed.saleId}: ${verification.reason ?? "unknown"}`
     );
+    return;
   }
 
   const verifiedSale = verification.sale;
 
-  // 4. Match product against any normalized candidate permalink (handles full URLs & short IDs)
+  // 3. Match local product against all normalized candidate permalinks
   const candidateSet = new Set<string>(verifiedSale.candidatePermalinks);
   for (const rawP of [
     parsed.permalink,
@@ -165,11 +102,8 @@ export async function POST(request: Request) {
         processed_at: new Date().toISOString(),
       })
       .eq("id", webhookEventId);
-
-    return NextResponse.json(
-      { ok: false, error: "Verified sale did not include a product permalink" },
-      { status: 422 }
-    );
+    console.error(`[gumroad-webhook] No product permalink found for sale ${parsed.saleId}`);
+    return;
   }
 
   const { data: productRows, error: prodErr } = await supabase
@@ -179,7 +113,6 @@ export async function POST(request: Request) {
     .limit(1);
 
   const productRow = productRows?.[0] ?? null;
-
   if (prodErr || !productRow) {
     await supabase
       .from("webhook_events")
@@ -188,18 +121,13 @@ export async function POST(request: Request) {
         processed_at: new Date().toISOString(),
       })
       .eq("id", webhookEventId);
-
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "No local product matches gumroad_permalink",
-        candidates,
-      },
-      { status: 422 }
+    console.error(
+      `[gumroad-webhook] No matching product for candidates: ${candidates.join(", ")}`
     );
+    return;
   }
 
-  // 5. Upsert authoritative order record
+  // 4. Upsert authoritative order record
   const { data: existingOrder } = await supabase
     .from("orders")
     .select("id, payment_status")
@@ -237,14 +165,11 @@ export async function POST(request: Request) {
         processed_at: new Date().toISOString(),
       })
       .eq("id", webhookEventId);
-
-    return NextResponse.json(
-      { ok: false, error: "Failed to persist verified order" },
-      { status: 500 }
-    );
+    console.error("[gumroad-webhook] Failed to upsert order:", orderErr?.code);
+    return;
   }
 
-  // 6. Append immutable order_events audit record
+  // 5. Append immutable order_events audit record & mark webhook processed
   await supabase.from("order_events").insert({
     order_id: upsertedOrder.id,
     event_type: `gumroad.${parsed.resourceName}`,
@@ -259,7 +184,6 @@ export async function POST(request: Request) {
     },
   });
 
-  // 7. Mark webhook_events processed
   await supabase
     .from("webhook_events")
     .update({
@@ -268,13 +192,74 @@ export async function POST(request: Request) {
     })
     .eq("id", webhookEventId);
 
+  console.info(
+    `[gumroad-webhook] Processed ${parsed.eventKey} -> order ${upsertedOrder.id} (${nextStatus})`
+  );
+}
+
+/**
+ * POST /api/webhooks/gumroad
+ *
+ * Official Gumroad Ping & Resource Subscription handler.
+ * Per Gumroad Ping docs ("Your endpoint has 5 seconds to respond. Acknowledge
+ * first and do your work afterwards"):
+ * - Validates payload & constant-time `seller_id` immediately (<50ms).
+ * - Schedules idempotent Supabase persistence + Gumroad v2 Sales API
+ *   verification in Next.js `after()` so Gumroad never times out.
+ */
+export async function POST(request: Request) {
+  const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
+  let rawParams: Record<string, string> = {};
+
+  try {
+    if (contentType.includes("application/json")) {
+      const jsonBody = (await request.json()) as Record<string, unknown>;
+      for (const [k, v] of Object.entries(jsonBody ?? {})) {
+        if (v !== null && v !== undefined) {
+          rawParams[k] = String(v);
+        }
+      }
+    } else {
+      const textBody = await request.text();
+      rawParams = parseFormUrlEncoded(textBody);
+    }
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Malformed request payload" },
+      { status: 400 }
+    );
+  }
+
+  const parsed = parseGumroadPingParams(rawParams);
+  if (!parsed) {
+    return NextResponse.json(
+      { ok: false, error: "Missing required Gumroad Ping fields (sale_id, seller_id)" },
+      { status: 400 }
+    );
+  }
+
+  // Constant-time seller_id verification before acknowledging
+  if (!verifyGumroadSellerId(parsed.sellerId)) {
+    return NextResponse.json(
+      { ok: false, error: "Seller verification failed" },
+      { status: 401 }
+    );
+  }
+
+  // Acknowledge immediately (<5s Gumroad SLA) and run API verification + DB writes in after()
+  after(async () => {
+    try {
+      await processVerifiedGumroadPing(parsed);
+    } catch (err) {
+      console.error(
+        "[gumroad-webhook] Unhandled error in after():",
+        err instanceof Error ? err.message : "unknown"
+      );
+    }
+  });
+
   return NextResponse.json(
-    {
-      ok: true,
-      status: "processed",
-      order_id: upsertedOrder.id,
-      payment_status: nextStatus,
-    },
+    { ok: true, status: "accepted", event_key: parsed.eventKey },
     { status: 200 }
   );
 }
