@@ -72,18 +72,21 @@ export async function POST(request: Request) {
   }
 
   const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://studyflow-lab.vercel.app"
   ).replace(/\/+$/, "");
+  const downloadUrl = `${appUrl}/downloads/7-Day-Student-Productivity-Challenge.pdf`;
 
   await sendIdempotentEmail({
     eventKey: `challenge_welcome:${email}`,
     emailType: "marketing_challenge",
     to: email,
-    subject: "Welcome to the 7-Day Student Productivity Challenge — StudyFlow Lab",
+    subject: "Your Free 7-Day Student Productivity Challenge — StudyFlow Lab",
     text: [
       "Welcome to the Free 7-Day Student Productivity Challenge from StudyFlow Lab!",
       "",
-      "Day 1 Action: Write your top 3 academic priorities and block two distraction-free study sessions.",
+      `Download your printable 7-Day Challenge PDF here: ${downloadUrl}`,
+      "",
+      "Day 1 Action: Block your Simple 7-Day Timetable and write your top 3 study goals.",
       "",
       `To unsubscribe at any time, visit: ${appUrl}/unsubscribe?email=${encodeURIComponent(email)}`,
     ].join("\n"),
@@ -92,7 +95,8 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     mode: "persisted",
+    downloadUrl: "/downloads/7-Day-Student-Productivity-Challenge.pdf",
     message:
-      "You are subscribed with recorded consent. You can unsubscribe at any time.",
+      "You are subscribed with recorded consent! Your 7-Day Challenge PDF is ready below and has been sent to your email.",
   });
 }

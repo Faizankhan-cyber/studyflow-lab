@@ -77,17 +77,26 @@ export function ChallengeSignupForm() {
           </Link>
           .
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            setEmail("");
-            setConsented(false);
-            setStatus("idle");
-          }}
-          className="mt-4 text-xs font-semibold text-[#172554] underline hover:text-[#1e3a8a]"
-        >
-          Use another email
-        </button>
+        <div className="mt-4 flex flex-wrap items-center gap-4">
+          <a
+            href="/downloads/7-Day-Student-Productivity-Challenge.pdf"
+            download="7-Day-Student-Productivity-Challenge.pdf"
+            className="inline-flex rounded-xl bg-[#172554] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1e3a8a]"
+          >
+            Download 7-Day Challenge PDF
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setEmail("");
+              setConsented(false);
+              setStatus("idle");
+            }}
+            className="text-xs font-semibold text-[#172554] underline hover:text-[#1e3a8a]"
+          >
+            Use another email
+          </button>
+        </div>
       </div>
     );
   }
