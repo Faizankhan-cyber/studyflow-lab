@@ -17,8 +17,8 @@ values (
   'the-ultimate-student-success-kit',
   'The Ultimate Student Success Kit',
   'Your Complete Academic Productivity System — Printable PDF (A4 & US Letter), Google Sheets (8 connected worksheets), Notion Academic Command Centre (6 relational databases), and AI Study Prompt Toolkit.',
-  'draft',
-  null,
+  'published',
+  'sfl-ssk-001',
   39900,
   'INR'
 )

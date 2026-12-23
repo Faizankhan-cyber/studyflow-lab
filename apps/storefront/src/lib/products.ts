@@ -53,7 +53,7 @@ export const FLAGSHIP_PRODUCT: ProductRecord = {
   formats: ["pdf", "sheets", "notion"],
   priceInr: "₹399",
   priceUsd: "US$7.99",
-  checkoutUrl: null,
+  checkoutUrl: "sfl-ssk-001",
   targetAudience: [
     "College and university students (ages 17–25)",
     "Undergraduate students in BCA, BBA, BCom, engineering, and similar programmes",

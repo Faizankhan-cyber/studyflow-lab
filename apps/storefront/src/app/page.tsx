@@ -122,7 +122,7 @@ export default function HomePage() {
                 See Full Details &amp; Pricing
               </Link>
               <p className="text-center text-[11px] text-[#475569]">
-                Checkout links are placeholders until owner approval.
+                Secure checkout &amp; instant ZIP delivery via Gumroad.
               </p>
             </div>
           </div>

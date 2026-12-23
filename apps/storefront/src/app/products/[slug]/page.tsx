@@ -51,7 +51,7 @@ export default async function ProductDetailPage({
       "@type": "Offer",
       priceCurrency: "INR",
       price: "399",
-      availability: "https://schema.org/PreOrder",
+      availability: "https://schema.org/InStock",
     },
   };
 
